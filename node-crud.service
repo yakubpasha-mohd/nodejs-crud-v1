@@ -1,0 +1,16 @@
+[Unit]
+Description=Node.js CRUD App
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user/node-crud-app
+EnvironmentFile=/etc/node-crud.env
+ExecStart=/usr/bin/node /home/ec2-user/node-crud-app/server.js
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

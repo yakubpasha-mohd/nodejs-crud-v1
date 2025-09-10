@@ -1,0 +1,107 @@
+
+User Name : ec2-user
+Environment : RHEL 9
+Cloud Platform : AWS
+
+1. Move Code from local machine to ec2-instance:
+
+$ mv node-crud-app_2 node-crud-app
+$
+$ sudo cp /home/ec2-user/node-crud-app/.env.example /etc/node-crud.env
+$ sudo chown root:root /etc/node-crud.env
+$ sudo chmod 0640 /etc/node-crud.env
+$ cd /home/ec2-user/node-crud-app
+$ npm install --production
+
+2.Provide the password,when it's prompted.
+
+$ sudo mysql -u root -p < /home/ec2-user/node-crud-app/schema.sql
+$ sudo mysql -u root -p < /home/ec2-user/node-crud-app/seed.sql
+
+System Service File create:
+
+$ sudo cp /home/ec2-user/node-crud-app/node-crud.service /etc/systemd/system/
+$ sudo systemctl daemon-reload
+$ sudo systemctl enable --now node-crud
+
+
+Test NodeJS service URL :
+
+$ curl http://127.0.0.1:3000
+
+Test Database connectivty :
+
+[ec2-user@ip-172-31-93-109 node-crud-app]$ mysql -u nodeuser -p -h localhost -D node_crud
+Enter password:
+ERROR 1045 (28000): Access denied for user 'nodeuser'@'localhost' (using password: YES)
+[ec2-user@ip-172-31-93-109 node-crud-app]$ sudo mysql -u root -p
+Enter password:
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 20
+Server version: 8.0.41 Source distribution
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql>
+
+==
+
+sudo mysql -u root -p <<'SQL'
+-- Create the app user and grant privileges
+CREATE USER IF NOT EXISTS 'nodeuser'@'localhost' IDENTIFIED BY 'NodeUserPass!23';
+CREATE USER IF NOT EXISTS 'nodeuser'@'%' IDENTIFIED BY 'NodeUserPass!23';
+
+GRANT ALL PRIVILEGES ON node_crud.* TO 'nodeuser'@'localhost';
+GRANT ALL PRIVILEGES ON node_crud.* TO 'nodeuser'@'%';
+
+FLUSH PRIVILEGES;
+
+-- Ensure the table exists
+USE node_crud;
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seed sample rows safely (INSERT IGNORE to avoid duplicates)
+INSERT IGNORE INTO users (name, email) VALUES
+('Alice Johnson','alice.johnson@example.com'),
+('Bob Smith','bob.smith@example.com'),
+('Carla Gomez','carla.gomez@example.com');
+
+SQL
+Enter password:
+[ec2-user@ip-172-31-93-109 ~]$ mysql -u nodeuser -p -h localhost -D node_crud
+Enter password:
+Reading table information for completion of table and column names
+You can turn off this feature to get a quicker startup with -A
+
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 22
+Server version: 8.0.41 Source distribution
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> SELECT COUNT(*) AS cnt FROM users;
++-----+
+| cnt |
++-----+
+|   3 |
++-----+
+1 row in set (0.00 sec)
+
+mysql>
