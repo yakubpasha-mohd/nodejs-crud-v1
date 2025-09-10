@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Node CRUD — Users</title><link rel="stylesheet" href="/styles.css"/></head>
+<body>
+<header><h1>Users CRUD</h1><p class="muted">Create, read, update and delete users</p></header>
+<main class="container">
+<section class="card form-card"><h2 id="form-title">Create user</h2>
+<form id="user-form"><input type="hidden" id="user-id"/><div class="row"><label for="name">Name</label><input id="name" required/></div><div class="row"><label for="email">Email</label><input id="email" required/></div><div class="actions"><button id="submit-btn">Save</button><button id="cancel-btn" type="button" class="hidden">Cancel</button></div></form></section>
+<section class="card list-card"><h2>Users</h2><table id="users-table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Created</th><th>Actions</th></tr></thead><tbody id="users-tbody"></tbody></table><p id="no-users" class="muted">No users yet.</p></section>
+</main><div id="toast" class="toast hidden"></div><script src="/app.js"></script></body></html>
